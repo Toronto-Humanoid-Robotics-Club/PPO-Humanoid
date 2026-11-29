@@ -1,8 +1,15 @@
 # PPO-Humanoid
 
-This repository contains the implementation of a Proximal Policy Optimization (PPO) agent to control a humanoid in the
-OpenAI Gymnasium Mujoco environment. The agent is trained to master complex humanoid locomotion using deep reinforcement
-learning.
+This repository contains an implementation of a Proximal Policy Optimization (PPO) agent to control a humanoid in the
+Gymnasium MuJoCo environment. The agent is trained to perform humanoid locomotion using deep reinforcement learning.
+
+Cloned From: [ProfessorNova/PPO-Humanoid](https://github.com/ProfessorNova/PPO-Humanoid)
+
+**Modified by CJ Mejia from the Toronto Humanoid Robotics Club @ TMU**
+
+## Changes
+
+- `test_ppo.py` supports selecting a model checkpoint with the `--model` argument and automatically uses CUDA when available.
 
 ---
 
@@ -21,7 +28,7 @@ To get started with this project, follow these steps:
 
 1. **Clone the Repository**:
     ```bash
-    git clone https://github.com/ProfessorNova/PPO-Humanoid.git
+    git clone https://github.com/Toronto-Humanoid-Robotics-Club/PPO-Humanoid.git
     cd PPO-Humanoid
     ```
 
@@ -38,23 +45,17 @@ To get started with this project, follow these steps:
    For proper PyTorch installation, visit [pytorch.org](https://pytorch.org/get-started/locally/) and follow the
    instructions based on your system configuration.
 
-4. **Install Gymnasium Mujoco**:
-   You need to install the Mujoco environment to simulate the humanoid:
-    ```bash
-    pip install gymnasium[mujoco]
-    ```
-
-5. **Train the Model**:
+4. **Train the Model**:
    To start training the model, run:
     ```bash
     python train_ppo.py
     ```
-   This creates the folders `checkpoints`, `logs`, and `videos` in the root of the repository. The `checkpoints` folder
-   will contain the model checkpoints, the `logs` folder will contain the TensorBoard logs, and the `videos` folder will
-   contain the recorded videos of the agent's performance.
+   This creates timestamped run folders under `checkpoints`, `logs`, and `videos`. The `checkpoints` folder contains
+   `best.pt` and `last.pt` for each run, the `logs` folder contains TensorBoard logs, and the `videos` folder contains
+   recorded evaluation videos.
 
-6. **Monitor Training Progress**:
-   You can monitor the training progress by viewing the videos in the `videos` folder or by looking at the graphs in
+5. **Monitor Training Progress**:
+   You can monitor training progress by viewing the videos in the `videos` folder or by looking at the graphs in
    TensorBoard:
     ```bash
     tensorboard --logdir "logs"
@@ -64,26 +65,33 @@ To get started with this project, follow these steps:
 
 ## Usage
 
-### Running pre-trained model
+### Running a pre-trained model
 
-To run the pre-trained PPO model, execute the following command (make sure you followed the installation steps above):
+To run a pre-trained PPO model, execute the following command (make sure you followed the installation steps above):
 
 ```bash
 python test_ppo.py
 ```
 
-This will load the pre-trained model for the root of the repository (`model.pt`) and run it in the Humanoid-v5
-environment. If git lfs is not installed or not working properly, you can download the model manually from the [release page](https://github.com/ProfessorNova/PPO-Humanoid/releases). Place the downloaded `model.pt` file in the root of the repository.
+By default, this loads `model.pt` from the repository root and runs it in the Humanoid-v5 environment. To run a different
+checkpoint, provide its path with `--model`:
+
+```bash
+python test_ppo.py --model <filepath>
+```
+
+If Git LFS is not installed or working properly, you can download `model.pt` manually from the original repo's
+[release page](https://github.com/ProfessorNova/PPO-Humanoid/releases) and place it in the repository root.
 
 ### Training with custom hyperparameters
 
-You can customize the training by modifying the command-line arguments:
+You can customize training with command-line arguments:
 
 ```bash
 python train_ppo.py --n-envs <number_of_envs> --n-epochs <number_of_epochs> ...
 ```
 
-All hyperparameters can be viewed either with `python train_ppo.py --help` or by looking at the
+All available arguments and their defaults can be viewed with `python train_ppo.py --help` or by looking at the
 `parse_args_ppo` function in `lib/utils.py`.
 
 ---
@@ -93,14 +101,14 @@ All hyperparameters can be viewed either with `python train_ppo.py --help` or by
 The training process mainly involves the following components:
 
 - **lib/agent_ppo.py**: Contains the PPO agent implementation, including the policy and value networks and the necessary
-  methods for sampling actions, getting log probabilities and entropy, as well as the values from the value network.
-- **lib/buffer_ppo.py**: Implements the replay buffer to store experiences and sample batches for training. It also
-  handles
-  the GAE (Generalized Advantage Estimation) for calculating advantages.
+  methods for sampling actions, getting log probabilities and entropy, as well as values from the value network.
+- **lib/buffer_ppo.py**: Implements the buffer to store experiences and sample batches for training. It also handles
+  GAE (Generalized Advantage Estimation) for calculating advantages.
 - **lib/utils.py**: Contains utility functions for parsing command-line arguments, setting up the environment, and
   creating recordings of the agent's performance.
 - **train_ppo.py**: The main script for training the PPO agent. It initializes the environment, agent, and buffer,
   and handles the training loop.
+- **test_ppo.py**: Loads a saved model checkpoint and runs the agent in a rendered Humanoid-v5 environment.
 
 ---
 
@@ -136,10 +144,10 @@ the agent learning to stabilize and thus moving not as fast per step.
 ---
 
 - **Learning Rate**:
-- ![Learning Rate](/docs/metrics_learning_rate.svg)
+  ![Learning Rate](/docs/metrics_learning_rate.svg)
 
 - **KL Divergence**:
-- ![KL Divergence](/docs/metrics_kl.svg)
+  ![KL Divergence](/docs/metrics_kl.svg)
 
 ---
 
